@@ -67,3 +67,21 @@ test('the public arena starter uses a checked, host-scored one-time checkpoint',
   assert.equal(game.snapshot('alice').inventory.score,10);
   assert.equal(game.snapshot('bob').shared.score,1);
 });
+
+test('local scoring compiler accepts standalone WASM and preserves WAT support',async t=>{
+  const path=p=>fileURLToPath(new URL(p,import.meta.url));
+  const {existsSync,readFileSync}=await import('node:fs');
+  if(!existsSync(path('../../target/release/compile-rule')))return t.skip('build chamber-core first');
+  const host=createServer((req,res)=>res.end(JSON.stringify({ok:true,protocol:'gnt/1',sdk:[3,4,5]})));
+  await new Promise(resolve=>host.listen(0,'127.0.0.1',resolve));
+  t.after(()=>host.close());
+  const client=new Client({name:'scoring-test',version:'1'});
+  await client.connect(new StdioClientTransport({command:process.execPath,args:[path('./server.js'),
+    'http://127.0.0.1:'+host.address().port,path('../../examples/gate-rush/'),'import']}));
+  t.after(()=>client.close());
+  const compile=args=>client.callTool({name:'compile_rule',arguments:args});
+  const wat=readFileSync(path('../../examples/gate-rush/finish.wat'),'utf8');
+  const wasmHex=JSON.parse(readFileSync(path('../../examples/gate-rush/server.json'))).programs.finish;
+  for(const args of [{wat},{wasmHex}])assert.equal(JSON.parse((await compile(args)).content[0].text).program,wasmHex);
+  for(const args of [{},{wat,wasmHex},{wasmHex:'00f'},{wasmHex:'0000'}])assert.equal((await compile(args)).isError,true);
+});

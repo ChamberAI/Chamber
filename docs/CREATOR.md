@@ -165,6 +165,30 @@ Build `cargo build --release --locked -p chamber-core`. Use MCP
 `compile_rule` or `target/release/compile-rule < examples/gate-rush/finish.wat`.
 Stage only reviewed files. Compilation checks are not a gameplay test.
 
+### Experimental Blood scoring rules
+
+The [Blood finish example](../examples/blood-finish/main.blood) awards ten
+personal points and one team finish, just like Gate Rush. With Blood 0.0.26,
+a wasm32-capable Clang and wasm-ld, run from the Chamber checkout after building chamber-core.
+
+```sh
+(cd examples/blood-finish && blood check && blood test &&
+ blood build finish.step --target wasm32-unknown-unknown --release --emit cdylib -o finish.wasm)
+target/release/compile-rule --wasm-step < examples/blood-finish/finish.wasm
+```
+
+Use the returned hex in server.json under programs.finish. The local World MCP
+compile_rule tool also accepts wasmHex instead of wat. Only send compiled bytes
+to this tool. Keep the compiler and sources local. The host runs the existing
+SDK 4/5 program format. No Blood runtime is installed on the server.
+
+The local extractor accepts libraries up to 32 KiB with no imports or start.
+It retains only the exported step function with the exact ABI above. Use
+straight-line integer arithmetic, shifts, bitwise operations and locals.
+Calls, branches and memory access are unsupported. The example uses wrapping_add
+to match i32.add on bounded scores. Check bounds independently when changing
+the formula. The usual 4096-byte host limit and score checks still apply.
+
 ## World SDK 3
 
 For a two-player gate race, see [Gate Rush](../examples/gate-rush/server.json).

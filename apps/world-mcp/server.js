@@ -123,10 +123,11 @@ tool('create','Create an unlisted import destination. Call guide first. Does not
   const sdk=await discover();
   return {...await call('mcp-create',args),sdk};
 });
-tool('compile_rule','Compile pure SDK 4/5 scoring WebAssembly text locally and return program hex. No upload or file writes.',
-  {wat:z.string().min(1).max(32768)},async ({wat})=>{
+tool('compile_rule','Compile SDK 4/5 scoring WAT or extract a standalone integer step from compiled Blood/Rust WASM (hex). Local only.',
+  {wat:z.string().min(1).max(32768).optional(),wasmHex:z.string().min(2).max(65536).regex(/^[a-fA-F0-9]+$/).optional()},async ({wat,wasmHex})=>{
+    if((wat===undefined)===(wasmHex===undefined)||wasmHex?.length%2)throw Error('Provide only wat or complete wasmHex bytes');
     const bin=fileURLToPath(new URL('../../target/release/compile-rule',import.meta.url));
-    const r=spawnSync(bin,[],{input:wat,encoding:'utf8',timeout:3000,env:{}});
+    const r=spawnSync(bin,wasmHex?['--wasm-step']:[],{input:wat??Buffer.from(wasmHex,'hex'),encoding:'utf8',timeout:3000,env:{}});
     if(r.status!==0)throw Error(r.stderr?.slice(0,512)||'Build cargo build --release --locked -p chamber-core');
     return {program:r.stdout.trim()};
   });

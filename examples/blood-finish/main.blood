@@ -1,0 +1,10 @@
+namespace finish
+
+@export("step")
+pub fn step(xp: u32, personal: u32, team: u32, x: i32, z: i32) -> u64 {
+    (personal.wrapping_add(10u32).to_u64() << 32u64) | team.wrapping_add(1u32).to_u64()
+}
+
+test "first finish" {
+    assert step(0, 0, 0, 0, 0) == 42949672961u64
+}
