@@ -15,8 +15,8 @@ export async function analyze(root,options={}){
     const browser=options.entry!==undefined && options.entry!=='scene.js';
     const rules=files['server.json']?JSON.parse(files['server.json']):null;
     return {
-      compatible:true, protocol:'gnt/1', entry:options.entry??'scene.js',
-      adapter:browser?'browser-positions':'sdk', files:Object.keys(files),
+      compatible:true, protocol:'gnt/1', entry:options.lake?'release.js':options.entry??'scene.js',
+      adapter:options.lake?'lake':browser?'browser-positions':'sdk', files:Object.keys(files),
       serverRules:rules?{sdk:rules.sdk,mode:rules.race?'race':rules.mode??null,actions:Object.keys(rules.actions??{}),programs:Object.keys(rules.programs??{})}:null,
       playtested:false,
       next:browser?'Check network.sync usage. Peer positions do not validate scores or race results. Port authoritative actions to the SDK before claiming shared rules.'
@@ -49,9 +49,10 @@ export function render(move,{canvas,watching}){
 }
 
 // Parse the dependency graph as data. Never load project modules in the MCP process.
-export async function project(root,{entry='scene.js',width=20,length=30,include=[],files:patch={},remove=[]}={}){
+export async function project(root,{lake=false,entry='scene.js',width=20,length=30,include=[],files:patch={},remove=[]}={}){
   await init;
   const files=Object.create(null),queue=[entry,...include,...Object.keys(patch)],native=entry==='scene.js';
+  if(lake&&(!native||remove.length))throw Error('Lake only edits existing modules.');
   const excluded=new Set(remove);
   if(excluded.size!==remove.length||remove.some(name=>!validProjectPath(name)||name==='scene.js'||name==='release.js'))
     throw Error('Invalid or duplicate removal');
@@ -86,10 +87,12 @@ export async function project(root,{entry='scene.js',width=20,length=30,include=
     const checked=spawnSync(process.execPath,['--check','--input-type=module'],{input:src,timeout:4000});
     if(checked.status!==0)throw Error('Syntax error in '+name);
     const [imports,exports]=parse(src);
-    if(name===entry&&!exports.some(e=>e.n===(native?'render':'mount')))throw Error('Entry must export '+(native?'render':'mount'));
+    if(lake&&name==='release.js'&&!exports.some(e=>e.n==='start'))throw Error('Lake release.js must export start');
+    if(!lake&&name===entry&&!exports.some(e=>e.n===(native?'render':'mount')))throw Error('Entry must export '+(native?'render':'mount'));
     for(const {n,d} of imports){
-      if(d===-1&&n==='three')continue;
+      if(d===-1&&n===(lake?'lake':'three'))continue;
       const dependency=d===-1&&resolveProjectImport(name,n);
+      if(lake&&(!dependency||n!=='./'+dependency))throw Error('Use lake or flat relative JS imports in Lake modules.');
       if(!dependency)throw Error('Bundle unsupported import in '+name+': '+(n||'dynamic')+'. Only three and relative project JS imports are supported.');
       queue.push(dependency);
     }
@@ -100,6 +103,8 @@ export async function project(root,{entry='scene.js',width=20,length=30,include=
     files['release.js']='export const version=1;';
     files['world.json']??=JSON.stringify({sdk:2,assets:'none',rules:{walk:12,acceleration:80,braking:90},colliders:[]});
   }
+  if(lake&&Object.keys(files).some(k=>!k.endsWith('.js')&&k!=='assets.json'||k==='old-growth.js'||k.includes('/')))
+    throw Error('Lake uses host physics and flat JS modules only.');
   if(!validProject(files))throw Error(`Invalid SDK project: check JSON rules, ${maxModules} files and ${maxProjectBytes/1048576} MiB maximum.`);
   for(const program of Object.values(serverSpec(files)?.programs??{}))
     if(!core({op:'check',program}))throw Error('Invalid scoring program, trap or budget exceeded');

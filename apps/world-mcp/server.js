@@ -78,7 +78,7 @@ function tool(name,description,inputSchema,handler){
 }
 const world=z.string().regex(/^[a-z0-9-]{1,64}$/),job=z.string().uuid(),base=z.number().int().nonnegative();
 const file=z.string().refine(validProjectPath,'Invalid project path');
-const source={entry:z.string().default('scene.js'),width:z.number().positive().default(20),length:z.number().positive().default(30),
+const source={lake:z.boolean().default(false).describe('Only for existing Silver Lake rooms. Keep release.js exporting start and import from lake.'),entry:z.string().default('scene.js'),width:z.number().positive().default(20),length:z.number().positive().default(30),
   include:z.array(file).max(worldLimits.sourceFiles).default([]),
   files:z.record(file,z.string().max(worldLimits.sourceBytes)).optional().describe('Complete replacement sources over the local directory, in memory only.'),
   remove:z.array(file).max(worldLimits.sourceFiles).default([])};
@@ -91,7 +91,7 @@ async function reviewTarget(world,draft){
   const sdk=await discover(project);
   if(s.room==='silver-lake'||(s.room&&s.room!=='arena'&&!project)){
     return {s,settings,files:project??{},sdk:{...detected,room:s.room,compatible:[],recommended:null,
-      guidance:s.room==='silver-lake'?'Edit existing Lake JS modules and speed only. Host controls physics and scores.':'Host-managed room. No project imports.'}};
+      guidance:s.room==='silver-lake'?'Use lake:true for inspect and stage. Edit existing Lake JS modules and speed only. Host controls physics and scores.':'Host-managed room. No project imports.'}};
   }
   return {s,settings,files:project??{},sdk:{...sdk,room:s.room}};
 }
@@ -172,6 +172,7 @@ tool('stage','Upload the full inspected project as a private draft. For a rename
   const s=await status(world);
   if(s.live.version!==base||s.draft)throw Error('Stale version or pending draft. Review first.');
   const {project:previous,...manifest}=s.live.manifest;
+  if(args.lake!==(s.room==='silver-lake'))throw Error('Use lake:true only for existing Silver Lake rooms.');
   await verifyTarget(files,!previous);
   const removed=checkProjectChanges(previous,files,args.remove,s.room);
   const missing=removedFiles(previous,files).filter(k=>!removed.has(k));

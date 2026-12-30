@@ -152,3 +152,17 @@ test('adapter includes only reachable files and rejects unsafe imports',async t=
   file('game.js',"export function mount(){import('https://example.com')}");
   await assert.rejects(project(dir,options),/Unsupported|unsupported/);
 });
+
+test('Lake validates start and flat lake imports separately from arena render',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'world-lake-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const files={'scene.js':"import {THREE} from 'lake'; export function game(){}",
+    'release.js':"import {game} from './scene.js'; export function start(){game()}"};
+  assert.deepEqual({...await project(root,{files,lake:true})},files);
+  await assert.rejects(project(root,{files}),/export render/);
+  const check=patch=>project(root,{lake:true,files:{...files,...patch}});
+  await assert.rejects(check({'release.js':'export const v=1'}),/export start/);
+  await assert.rejects(check({'scene.js':"import 'three'"}),/flat relative/);
+  await assert.rejects(check({'server.json':'{}'}),/host physics/);
+  await assert.rejects(project(root,{files,lake:true,remove:['extra.js']}),/existing modules/);
+});
