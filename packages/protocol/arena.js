@@ -179,6 +179,7 @@ export class Arena {
     if(this.race && (this.race.phase!=='racing'||!this.race.racers.has(id)||
       Math.abs(m.x)>10 || Math.abs(m.z)>10))return;
     Object.assign(p, { x: m.x, z: m.z, seq: m.seq });
+    if(this.shareTargets)p.targetAt=now;
     this.match?.ready(id,now);
     if(this.sim.grove)this.sim.move(id,m.x,m.z);
   }
@@ -273,6 +274,14 @@ export class Arena {
             frame: this.frame,
             seconds,
             players,
+            // Optional, short-lived visual hints for client-simulated scenes.
+            // Never substitute these for physics coordinates or scoring.
+            targets:this.shareTargets && !this.sim.grove && !this.race && !this.match
+              ? players.flatMap(([pid])=>{
+                  const p=this.players.get(pid);
+                  return p.kind==='human' && now-p.targetAt<2500
+                    ? [[pid,+p.x.toFixed(5),+p.z.toFixed(5)]] : [];
+                }) : undefined,
             race:this.race?.snapshot(now),
             pulse:this.match instanceof PulseMatch ? this.match.snapshot(players,now) : undefined,
             relay:this.match instanceof RelayMatch ? this.match.snapshot(now) : undefined,

@@ -105,3 +105,23 @@ test('empty arena and restored clocks never imply pickups',()=>{
   assert.deepEqual(old.gemsAt(100),[])
   assert.equal(old.state.ready.length,0)
 })
+
+test('visual targets are opt-in, validated, scoped to nearby peers and expire',()=>{
+  const a=new Arena(wasm,null,0), p=peer(), q=peer(), id=a.join(p);
+  a.join(q);
+  const frame=now=>{for(let i=0;i<3;i++)a.step(now);return q.last};
+  const move=(seq,x,t)=>a.input(id,JSON.stringify({type:'move',seq,x,z:1}),t);
+  move(1,2,110);
+  assert.equal(frame(120).targets,undefined);
+  a.shareTargets=true;
+  assert.deepEqual(frame(130).targets,[]);
+  move(2,6.123456,210);
+  move(3,49,280);
+  move(1,0,330);
+  assert.deepEqual(frame(350).targets,[[id,6.12346,1]]);
+  assert.notEqual(q.last.players.find(r=>r[0]===id)[1],6.12346);
+  assert.deepEqual(frame(2800).targets,[]);
+  move(4,2,2900);
+  a.leave(id);
+  assert.deepEqual(frame(3000).targets,[]);
+});
