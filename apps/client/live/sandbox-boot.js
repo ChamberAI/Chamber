@@ -6,17 +6,24 @@ function boot() {
     window.removeEventListener('message',start);
     const port=event.ports[0];
     const voice=agentVoice(m=>port.postMessage(m));
-    const fail=()=>port.postMessage({type:'failed'});
+    const fail=e=>port.postMessage({type:'failed',message:String(e?.reason?.message||e?.message||'Preview failed').slice(0,450)});
     window.addEventListener('error',event=>{
       // Resizing the Studio dock may defer a layout notification by one frame.
       if(!event.error && (event.message==='ResizeObserver loop completed with undelivered notifications.' ||
           event.message==='ResizeObserver loop limit exceeded'))return;
-      fail();
+      fail(event.error||event);
     });
     window.addEventListener('unhandledrejection',fail);
     try {
       const imports={};
-      const {sources,watching}=event.data;
+      const {sources,watching,inspect}=event.data;
+      // Only the disposable editor inspector needs readback after WebGL presents.
+      if(inspect){
+        const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,options){
+          return get.call(this,type,/^webgl2?$/.test(type)?{...options,preserveDrawingBuffer:true}:options);
+        };
+      }
       for (const [id,text] of Object.entries(sources))
         imports[id]=URL.createObjectURL(new Blob([text],{type:'text/javascript'}));
       const map=document.createElement('script');
@@ -113,13 +120,19 @@ function boot() {
         if (first && msg.type==='frame') {
           first=false;
           // Use the renderer's own clock. Background tabs may suspend animation frames.
-          const ready=()=>port.postMessage({type:'ready'});
+          const ready=()=>{
+            if(!inspect)return port.postMessage({type:'ready'});
+            const canvas=document.createElement('canvas');
+            canvas.width=240;canvas.height=135;
+            canvas.getContext('2d').drawImage(document.querySelector('#scene'),0,0,240,135);
+            port.postMessage({type:'ready',image:canvas.toDataURL('image/jpeg',.76)});
+          };
           if (document.hidden) ready();
           else requestAnimationFrame(()=>requestAnimationFrame(ready));
         }
       };
       port.postMessage({type:'loaded'});
-    } catch {fail();}
+    } catch(e) {fail(e);}
   });
 }
 boot();

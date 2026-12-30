@@ -53,7 +53,7 @@ async function modules(files,catalog) {
   return result;
 }
 
-export function sandbox(parent,{preview=false,watching=false,pointerLock=false,move,action,ready,failed}) {
+export function sandbox(parent,{preview=false,inspect=false,watching=false,pointerLock=false,move,action,ready,failed}) {
   const frame=document.createElement('iframe');
   frame.sandbox=pointerLock&&!preview&&!watching?'allow-scripts allow-pointer-lock':'allow-scripts';
   frame.referrerPolicy='no-referrer';
@@ -78,10 +78,10 @@ export function sandbox(parent,{preview=false,watching=false,pointerLock=false,m
     port1.close();
     frame.remove();
   }
-  function fail() {
+  function fail(error) {
     if (dead) return;
     dispose();
-    failed();
+    failed(error);
   }
   function push(msg,id) {
     if (msg.type==='welcome') {welcome={msg,id}; latest=null;}
@@ -90,7 +90,7 @@ export function sandbox(parent,{preview=false,watching=false,pointerLock=false,m
   }
   port1.onmessage=({data})=>{
     if (dead) return;
-    if (data?.type==='failed') return fail();
+    if (data?.type==='failed') return fail(new Error(typeof data.message==='string'?data.message.slice(0,450):'Runtime error'));
     if (data?.type==='loaded' && !loaded) {
       loaded=true;
       if (welcome) port1.postMessage(welcome);
@@ -99,7 +99,7 @@ export function sandbox(parent,{preview=false,watching=false,pointerLock=false,m
     if (data?.type==='ready' && loaded && !active) {
       active=true;
       clearTimeout(timer);
-      ready();
+      ready(preview&&inspect?data.image:undefined);
     }
     if(watching)return;
     if(data?.type==='gnt.agent.pov'&&active&&!preview&&!watching&&frame.classList.contains('active')){
@@ -143,7 +143,7 @@ export function sandbox(parent,{preview=false,watching=false,pointerLock=false,m
     frame.onload=()=>{
       if (sent) return fail();
       sent=true;
-      frame.contentWindow.postMessage({sources,watching,media},'*',[port2]);
+      frame.contentWindow.postMessage({sources,watching,media,inspect:preview&&inspect},'*',[port2]);
     };
     frame.srcdoc=`<!doctype html><meta charset="utf-8">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}' blob: ${sources['sdk/meshopt']?"'wasm-unsafe-eval'":''}; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob:; media-src blob:; worker-src 'none'; base-uri 'none'; form-action 'none'">
@@ -162,11 +162,11 @@ export function sandbox(parent,{preview=false,watching=false,pointerLock=false,m
   return {frame,push,start,dispose,fail,input};
 }
 
-export function previewProject(parent,manifest,ready,failed,world) {
+export function previewProject(parent,manifest,ready,failed,world,catalog,inspect=false) {
   const {project,...settings}=manifest;
   let x=0,z=1,tx=x,tz=z;
   const rules=previewRules(project);
-  const game=sandbox(parent,{preview:true,ready,action:name=>rules?.action(1,name,x,z,Date.now()),failed:()=>{clearInterval(timer);failed();},move:(a,b)=>{tx=a;tz=b;}});
+  const game=sandbox(parent,{preview:true,inspect,ready,action:name=>rules?.action(1,name,x,z,Date.now()),failed:error=>{clearInterval(timer);failed(error);},move:(a,b)=>{tx=a;tz=b;}});
   const start=performance.now(), respawn=new Map();
   let harvested=0, frame=0;
   game.push({type:'welcome',id:1,hz:30,rocks},1);
@@ -188,7 +188,7 @@ export function previewProject(parent,manifest,ready,failed,world) {
   }
   tick();
   const timer=setInterval(tick,100);
-  game.start(project,world).catch(game.fail);
+  game.start(project,world,catalog).catch(game.fail);
   return ()=>{clearInterval(timer);game.dispose();};
 }
 
