@@ -17,7 +17,7 @@ The original simulation rooms use a separate Node API and browser-side simulatio
 Use Node 22.13+ with Corepack, and Docker for the default PostgreSQL server.
 
 ```bash
-git clone https://github.com/aleksandrkrivolap/Chamber.git
+git clone https://github.com/ChamberAI/Chamber.git
 cd Chamber
 corepack pnpm install --frozen-lockfile
 corepack pnpm db:up

@@ -8,14 +8,20 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'aleksandrkrivolap/Chamber' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ChamberAI/Chamber' && github.repository_id == '1230523431' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Fetch manifest at the selected commit
         run: |
           curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/server.json" -o server.json
-          jq -e '.name == "io.github.aleksandrkrivolap/chamber" and .remotes == [{"type":"streamable-http","url":"https://chamber.gnt.network/mcp"}] and (has("packages") | not)' server.json
+          jq -e '
+            .name == ("io.github." + env.GITHUB_REPOSITORY_OWNER + "/chamber") and
+            .repository.url == ("https://github.com/" + env.GITHUB_REPOSITORY) and
+            .repository.id == env.GITHUB_REPOSITORY_ID and
+            .remotes == [{"type":"streamable-http","url":"https://chamber.gnt.network/mcp"}] and
+            (has("packages") | not)
+          ' server.json
       - name: Verify publisher and publish with GitHub OIDC
         run: |
           set -euo pipefail

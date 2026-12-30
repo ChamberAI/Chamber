@@ -1,6 +1,6 @@
 // Protocol, physics and server rule versions are independent.
 export const serverSDKs=Object.freeze([3,4,5]);
-export const repository='https://github.com/aleksandrkrivolap/Chamber';
+export const repository='https://github.com/ChamberAI/Chamber';
 export const sdkDocs=repository+'/blob/main/docs/CREATOR.md';
 export const policy='For new games use the latest compatible server SDK. SDK 5 combines SDK 3 rules and SDK 4 scoring programs with optional private server/physics.json for character movement. world.json stays physics SDK 2. Preserve existing games and clones unless migration is requested.';
 

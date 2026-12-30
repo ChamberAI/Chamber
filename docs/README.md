@@ -21,7 +21,7 @@ Use the [World SDK](CREATOR.md) to decide what belongs in the browser and what t
 Install Node.js 22.13+ with Corepack, rustup and a C toolchain. No hosted account or AI subscription is necessary.
 
 ```sh
-git clone https://github.com/aleksandrkrivolap/Chamber.git
+git clone https://github.com/ChamberAI/Chamber.git
 cd Chamber
 corepack pnpm install --frozen-lockfile
 corepack pnpm selfhost

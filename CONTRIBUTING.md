@@ -1,6 +1,6 @@
 # Contributing to Chamber
 
-Start with a small, reproducible change. For a new network message, save format or SDK capability, [open an issue](https://github.com/aleksandrkrivolap/Chamber/issues/new/choose) first. Describe what two players should see, which decisions belong to the host and what an older client should do.
+Start with a small, reproducible change. For a new network message, save format or SDK capability, [open an issue](https://github.com/ChamberAI/Chamber/issues/new/choose) first. Describe what two players should see, which decisions belong to the host and what an older client should do.
 
 ## Find the right place
 

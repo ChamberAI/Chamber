@@ -53,7 +53,8 @@ test('SDK negotiation accounts for offline, legacy and newer hosts',()=>{
   assert.equal(future.updateRequired,true);
   assert.equal(future.latest,6);
   assert.equal(future.recommended,null);
-  assert.match(sdkInstructions(future),/Chamber\/blob\/main\/docs\/CREATOR.md/);
+  assert.equal(future.repository,'https://github.com/ChamberAI/Chamber');
+  assert.ok(sdkInstructions(future).includes(future.repository+'/blob/main/docs/CREATOR.md'));
 });
 
 test('the public arena starter uses a checked, host-scored one-time checkpoint',()=>{

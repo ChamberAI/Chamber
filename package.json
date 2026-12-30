@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aleksandrkrivolap/Chamber.git"
+    "url": "https://github.com/ChamberAI/Chamber.git"
   },
   "bugs": {
-    "url": "https://github.com/aleksandrkrivolap/Chamber/issues"
+    "url": "https://github.com/ChamberAI/Chamber/issues"
   },
   "homepage": "https://chamber.gnt.network/",
   "type": "module",

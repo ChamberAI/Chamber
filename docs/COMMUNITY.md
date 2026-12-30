@@ -1,6 +1,6 @@
 # Chamber community
 
-[GitHub Discussions](https://github.com/aleksandrkrivolap/Chamber/discussions) is the starting point for game creators, players and engine developers. You can join with a question, a playable prototype or a test result.
+[GitHub Discussions](https://github.com/ChamberAI/Chamber/discussions) is the starting point for game creators, players and engine developers. You can join with a question, a playable prototype or a test result.
 
 [Start in Telegram](https://t.me/AGI_store_bot?startapp) · [Chamber bot](https://t.me/AGI_store_bot)
 
@@ -8,7 +8,7 @@
 
 Take a game you can share and change **one** rule. What happens if the last crystal gives both players a boost, or if the first to finish opens a shortcut for their rival? Try it with two people. Swap roles and repeat.
 
-[Start a discussion](https://github.com/aleksandrkrivolap/Chamber/discussions/new) with a short clip or public link and these details:
+[Start a discussion](https://github.com/ChamberAI/Chamber/discussions/new) with a short clip or public link and these details:
 
 - World name and creator credit
 - The rule you changed and how to try it
@@ -19,7 +19,7 @@ For a code-first starting point, see [Gate Rush](../examples/gate-rush). For an 
 
 ## Get help or report a bug
 
-Ask setup questions in Discussions. For a reproducible defect use [Issues](https://github.com/aleksandrkrivolap/Chamber/issues/new/choose). Include the Chamber version, browser, device and whether you ran native, compatibility or hosted mode. See [Contributing](../CONTRIBUTING.md) for test commands and pull requests.
+Ask setup questions in Discussions. For a reproducible defect use [Issues](https://github.com/ChamberAI/Chamber/issues/new/choose). Include the Chamber version, browser, device and whether you ran native, compatibility or hosted mode. See [Contributing](../CONTRIBUTING.md) for test commands and pull requests.
 
 ## Share responsibly
 

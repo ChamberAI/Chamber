@@ -15,8 +15,8 @@ Chamber is an open-source multiplayer engine for browser games. Create a world, 
 
 **What if your world kept playing?** Watch a creator change the rules, invite a friend and add an AI player. Both cuts run 58 seconds with English narration, music and on-screen captions.
 
-- [Download widescreen MP4](https://github.com/aleksandrkrivolap/Chamber/releases/download/v1.0.0/Chamber-Petra-YouTube.mp4) · 16:9 · 1920 × 1080 · 104 MB. For YouTube and presentations.
-- [Download vertical MP4](https://github.com/aleksandrkrivolap/Chamber/releases/download/v1.0.0/Chamber-Petra-Shorts.mp4) · 9:16 · 1080 × 1920 · 72 MB. Reframed for Shorts and Reels.
+- [Download widescreen MP4](https://github.com/ChamberAI/Chamber/releases/download/v1.0.0/Chamber-Petra-YouTube.mp4) · 16:9 · 1920 × 1080 · 104 MB. For YouTube and presentations.
+- [Download vertical MP4](https://github.com/ChamberAI/Chamber/releases/download/v1.0.0/Chamber-Petra-Shorts.mp4) · 9:16 · 1080 × 1920 · 72 MB. Reframed for Shorts and Reels.
 
 For gameplay without menus or narration, use the [Gate Rush clip](https://chamber.gnt.network/gate-rush.mp4).
 
@@ -26,7 +26,7 @@ For gameplay without menus or narration, use the [Gate Rush clip](https://chambe
 - [White wordmark, SVG](assets/chamber-wordmark.svg) for dark backgrounds.
 - [Social preview, 1280 x 640 JPEG](assets/chamber-social.jpg) for link cards.
 - [Wide banner, 1440 x 656 JPEG](assets/chamber-header.jpg) for articles and presentations.
-- [Download the artwork ZIP](https://github.com/aleksandrkrivolap/Chamber/releases/download/v1.0.0/chamber-brand-kit.zip) including the mark in PNG. Videos are separate downloads.
+- [Download the artwork ZIP](https://github.com/ChamberAI/Chamber/releases/download/v1.0.0/chamber-brand-kit.zip) including the mark in PNG. Videos are separate downloads.
 
 ## Visual identity
 
@@ -45,4 +45,4 @@ Use Outfit for headings and body copy with a sans-serif fallback. The custom wor
 
 Use **Chamber** for the product, **Chamber Core** for the independent host and **Chamber MCP** for the editor integration. For a community project, use “Built with Chamber” and credit the world's creator. Do not imply official endorsement. See [licensing](LICENSING.md) for the distinction between the engine and creator-owned games.
 
-[Play](https://chamber.gnt.network/explore) · [Source](https://github.com/aleksandrkrivolap/Chamber) · [Connect MCP](https://chamber.gnt.network/mcp)
+[Play](https://chamber.gnt.network/explore) · [Source](https://github.com/ChamberAI/Chamber) · [Connect MCP](https://chamber.gnt.network/mcp)

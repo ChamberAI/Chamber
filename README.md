@@ -5,7 +5,7 @@
   <strong><a href="https://t.me/AGI_store_bot?startapp">Start in Telegram</a></strong> &nbsp; · &nbsp;
   <strong><a href="https://chamber.gnt.network/mcp">Connect MCP</a></strong> &nbsp; · &nbsp;
   <a href="https://chamber.gnt.network/docs/">Docs</a> &nbsp; · &nbsp;
-  <a href="https://github.com/aleksandrkrivolap/Chamber/releases">Releases</a> &nbsp; · &nbsp;
+  <a href="https://github.com/ChamberAI/Chamber/releases">Releases</a> &nbsp; · &nbsp;
   <strong><a href="#run-locally">Run locally</a></strong> &nbsp; · &nbsp;
   <a href="docs/CREATOR.md">World SDK</a> &nbsp; · &nbsp;
   <a href="docs/LIVE.md">Protocol</a> &nbsp; · &nbsp;
@@ -31,7 +31,7 @@ Already have a hosted world? [Connect Chamber MCP](https://chamber.gnt.network/m
 Install Node.js 22.13+ with Corepack, [rustup](https://rustup.rs/) and a native C toolchain. The repository [pins the Rust toolchain](rust-toolchain.toml).
 
 ```sh
-git clone https://github.com/aleksandrkrivolap/Chamber.git
+git clone https://github.com/ChamberAI/Chamber.git
 cd Chamber
 corepack pnpm install --frozen-lockfile
 corepack pnpm selfhost
@@ -125,9 +125,9 @@ These are hosted worlds. The [open-source engine](docs/ARCHITECTURE.md) includes
 
 ## Contributing
 
-[Share a world or ask a question](https://github.com/aleksandrkrivolap/Chamber/discussions) · [Community guide](docs/COMMUNITY.md) · [Brand kit](docs/BRAND.md)
+[Share a world or ask a question](https://github.com/ChamberAI/Chamber/discussions) · [Community guide](docs/COMMUNITY.md) · [Brand kit](docs/BRAND.md)
 
-[Report a bug or propose an improvement](https://github.com/aleksandrkrivolap/Chamber/issues/new/choose). The [contribution guide](CONTRIBUTING.md) explains how to test a change with two players and what to include in a pull request.
+[Report a bug or propose an improvement](https://github.com/ChamberAI/Chamber/issues/new/choose). The [contribution guide](CONTRIBUTING.md) explains how to test a change with two players and what to include in a pull request.
 
 ## License
 
